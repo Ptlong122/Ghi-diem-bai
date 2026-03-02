@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghi Điểm</title>
+    <style>
+        body { font-family: sans-serif; padding: 15px; background: #eee; }
+        .box { background: white; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        input { width: 80%; padding: 10px; margin: 5px 0; border: 1px solid #ccc; font-size: 18px; }
+        button { width: 100%; padding: 12px; margin-top: 10px; font-weight: bold; color: white; border: none; border-radius: 5px; }
+        .btn-add { background: #007aff; }
+        .btn-clear { background: #8e8e93; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        .win { color: green; font-weight: bold; }
+        .lose { color: red; }
+        .total { background: #333; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h3>Nhập 3 người thua (số âm)</h3>
+    <p><small>Người thắng để trống ô</small></p>
+    Long: <input type="number" id="p0" placeholder="-15"><br>
+    Hải: <input type="number" id="p1" placeholder="-15"><br>
+    Tuấn: <input type="number" id="p2" placeholder="-15"><br>
+    Văn: <input type="number" id="p3" placeholder="-15"><br>
+    <button class="btn-add" onclick="tinh()">THÊM VÁN</button>
+</div>
+
+<table id="table">
+    <thead>
+        <tr><th>Ván</th><th>Long</th><th>Hải</th><th>Tuấn</th><th>Văn</th></tr>
+    </thead>
+    <tbody id="body"></tbody>
+    <tr class="total">
+        <td>TỔNG</td><td id="s0">0</td><td id="s1">0</td><td id="s2">0</td><td id="s3">0</td>
+    </tr>
+</table>
+
+<button class="btn-clear" onclick="if(confirm('Xóa hết chơi lại?')) { localStorage.clear(); location.reload(); }">XÓA TẤT CẢ</button>
+
+<script>
+    let data = JSON.parse(localStorage.getItem('scores') || '[]');
+    
+    function render() {
+        let b = document.getElementById('body'), sums = [0,0,0,0];
+        b.innerHTML = data.map((r, i) => {
+            return `<tr><td>${i+1}</td>${r.map((v, j) => {
+                sums[j] += v;
+                return `<td class="${v>0?'win':'lose'}">${v}</td>`;
+            }).join('')}</tr>`;
+        }).join('');
+        sums.forEach((s, i) => document.getElementById('s'+i).innerText = s);
+    }
+
+    function tinh() {
+        let vals = [0,1,2,3].map(i => document.getElementById('p'+i).value);
+        let nums = vals.map(v => v === "" ? null : parseInt(v));
+        let empty = nums.filter(v => v === null).length;
+
+        if(empty !== 1) return alert("Phải để trống duy nhất 1 người thắng!");
+
+        let sumNeg = nums.reduce((a, b) => a + (b || 0), 0);
+        let final = nums.map(v => v === null ? -sumNeg : v);
+        
+        data.push(final);
+        localStorage.setItem('scores', JSON.stringify(data));
+        render();
+        [0,1,2,3].forEach(i => document.getElementById('p'+i).value = "");
+    }
+
+    render();
+</script>
+</body>
+</html>
